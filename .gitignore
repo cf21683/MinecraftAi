@@ -1,0 +1,54 @@
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml
+*.swp
+*~
+
+# Env / secrets
+.env
+.env.local
+*.pem
+
+# Node / agent-runtime
+node_modules/
+agent-runtime/dist/
+agent-runtime/data/
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Gradle / Fabric
+.gradle/
+**/build/
+!gradle/wrapper/gradle-wrapper.jar
+fabric-mod/run/
+fabric-mod/.classpath
+fabric-mod/.project
+fabric-mod/.settings/
+fabric-mod/bin/
+fabric-mod/out/
+*.remap.jar
+
+# Minecraft / runtime artifacts
+*.log
+crash-reports/
+logs/
+screenshots/
+saves/
+
+# Large / local skin assets (optional; keep small samples if added later)
+agent-runtime/assets/skins/*.png
+!agent-runtime/assets/skins/.gitkeep
+
+# Python (if added later)
+__pycache__/
+.venv/
+*.pyc
+
+# Misc
+*.tmp
+*.bak
+.cursor/

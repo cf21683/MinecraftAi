@@ -1,0 +1,30 @@
+{
+	"schemaVersion": 1,
+	"id": "minecraft_ai",
+	"version": "${version}",
+	"name": "Minecraft AI",
+	"description": "Fabric 服务端模组：AI 伙伴（Fake Player）与 Agent Runtime IPC 桥接。",
+	"authors": [
+		"MinecraftAi"
+	],
+	"contact": {
+		"sources": "https://github.com/cf21683/MinecraftAi"
+	},
+	"license": "MIT",
+	"icon": "assets/minecraft_ai/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.minecraftai.MinecraftAiMod"
+		],
+		"client": [
+			"com.minecraftai.client.MinecraftAiClient"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~1.21.11",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}

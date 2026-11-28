@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/cf21683/MinecraftAi/schemas/ipc.schema.json",
+  "title": "MinecraftAiIpcMessage",
+  "description": "Fabric 模组 ↔ Agent Runtime 本地 IPC 消息（HTTP POST /ipc 或 WebSocket /ws）。M0 stub。",
+  "oneOf": [
+    { "$ref": "#/$defs/handshake" },
+    { "$ref": "#/$defs/ping" },
+    { "$ref": "#/$defs/chat" },
+    { "$ref": "#/$defs/handshakeAck" },
+    { "$ref": "#/$defs/pong" },
+    { "$ref": "#/$defs/chatReply" },
+    { "$ref": "#/$defs/error" }
+  ],
+  "$defs": {
+    "handshake": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": { "const": "handshake" },
+        "modVersion": { "type": "string" },
+        "minecraftVersion": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "handshakeAck": {
+      "type": "object",
+      "required": ["type", "ok"],
+      "properties": {
+        "type": { "const": "handshake_ack" },
+        "ok": { "type": "boolean" },
+        "milestone": { "type": "string" },
+        "personaId": { "type": "string" },
+        "displayName": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "ping": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": { "const": "ping" }
+      },
+      "additionalProperties": true
+    },
+    "pong": {
+      "type": "object",
+      "required": ["type", "ok"],
+      "properties": {
+        "type": { "const": "pong" },
+        "ok": { "type": "boolean" },
+        "ts": { "type": "integer" }
+      },
+      "additionalProperties": true
+    },
+    "chat": {
+      "type": "object",
+      "required": ["type", "playerUuid", "text"],
+      "properties": {
+        "type": { "const": "chat" },
+        "worldId": { "type": "string" },
+        "playerUuid": { "type": "string" },
+        "playerName": { "type": "string" },
+        "text": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "chatReply": {
+      "type": "object",
+      "required": ["type", "ok", "text"],
+      "properties": {
+        "type": { "const": "chat_reply" },
+        "ok": { "type": "boolean" },
+        "text": { "type": "string" },
+        "stub": { "type": "boolean" }
+      },
+      "additionalProperties": true
+    },
+    "error": {
+      "type": "object",
+      "required": ["ok", "error"],
+      "properties": {
+        "ok": { "const": false },
+        "type": { "const": "error" },
+        "error": { "type": "string" },
+        "hint": { "type": "string" }
+      },
+      "additionalProperties": true
+    }
+  }
+}
