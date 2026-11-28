@@ -72,6 +72,8 @@
         "type": { "const": "chat_reply" },
         "ok": { "type": "boolean" },
         "text": { "type": "string" },
+        "displayName": { "type": "string" },
+        "personaId": { "type": "string" },
         "stub": { "type": "boolean" }
       },
       "additionalProperties": true

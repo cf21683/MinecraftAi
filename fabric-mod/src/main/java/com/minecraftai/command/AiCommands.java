@@ -3,6 +3,7 @@ package com.minecraftai.command;
 import static net.minecraft.commands.Commands.literal;
 
 import com.minecraftai.MinecraftAiMod;
+import com.minecraftai.config.ModConfig;
 import com.minecraftai.fakeplayer.FakePlayerManager;
 import com.minecraftai.ipc.RuntimeIpcClient;
 import com.mojang.brigadier.Command;
@@ -11,7 +12,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 
 /**
- * `/ai ...` 指令树。M0 仅实现 {@code /ai status} 桩。
+ * `/ai ...` 指令树。M1：{@code /ai status} 真实探测 Runtime。
  */
 public final class AiCommands {
 	private AiCommands() {
@@ -30,14 +31,26 @@ public final class AiCommands {
 	private static int status(CommandSourceStack source) {
 		RuntimeIpcClient ipc = MinecraftAiMod.getIpcClient();
 		FakePlayerManager fake = MinecraftAiMod.getFakePlayerManager();
+		ModConfig config = MinecraftAiMod.getConfig();
 
+		boolean ok = ipc.refreshHealth();
 		String message = String.format(
-			"[MinecraftAi] status=ok milestone=M0 ipc=%s fakePlayer=%s",
+			"[MinecraftAi] milestone=M1 runtime=%s ipc=%s base=%s fakePlayer=%s prefixes=%s",
+			ok ? "up" : "down",
 			ipc.describeStatus(),
-			fake.describeStatus()
+			config.runtimeHttpBase,
+			fake.describeStatus(),
+			config.chatPrefixes
 		);
 
-		source.sendSuccess(() -> Component.literal(message), false);
+		if (ok) {
+			source.sendSuccess(() -> Component.literal(message), false);
+		} else {
+			source.sendFailure(Component.literal(message));
+			source.sendFailure(Component.literal(
+				"[MinecraftAi] 无法连接 Runtime。请先启动 agent-runtime（npm start），并检查 config/minecraft_ai.json"
+			));
+		}
 		return Command.SINGLE_SUCCESS;
 	}
 }

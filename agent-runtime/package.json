@@ -1,6 +1,6 @@
 {
   "name": "@minecraft-ai/agent-runtime",
-  "version": "0.1.0-m0",
+  "version": "0.1.0-m1",
   "private": true,
   "description": "MinecraftAi Agent Runtime — LLM orchestration, persona, session, IPC (M0 scaffold)",
   "type": "module",
