@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/cf21683/MinecraftAi/schemas/build-plan.schema.json",
+  "title": "BuildPlan",
+  "description": "自然语言建造指令经 LLM 产出的结构化建造计划（M0 stub；M7 起校验执行）。",
+  "type": "object",
+  "required": ["version", "anchor", "blocks"],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "const": 1,
+      "description": "Schema 版本"
+    },
+    "name": {
+      "type": "string",
+      "description": "计划名称，如「小木屋」"
+    },
+    "anchor": {
+      "type": "object",
+      "required": ["x", "y", "z"],
+      "properties": {
+        "x": { "type": "integer" },
+        "y": { "type": "integer" },
+        "z": { "type": "integer" },
+        "dimension": { "type": "string", "default": "minecraft:overworld" }
+      },
+      "additionalProperties": false
+    },
+    "blocks": {
+      "type": "array",
+      "description": "相对锚点的方块列表",
+      "items": {
+        "type": "object",
+        "required": ["dx", "dy", "dz", "block"],
+        "properties": {
+          "dx": { "type": "integer" },
+          "dy": { "type": "integer" },
+          "dz": { "type": "integer" },
+          "block": {
+            "type": "string",
+            "description": "方块 ID，如 minecraft:oak_planks"
+          },
+          "state": {
+            "type": "object",
+            "additionalProperties": { "type": "string" },
+            "description": "可选方块状态"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "limits": {
+      "type": "object",
+      "properties": {
+        "maxBlocks": { "type": "integer", "minimum": 1, "default": 512 },
+        "whitelistOnly": { "type": "boolean", "default": true }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
