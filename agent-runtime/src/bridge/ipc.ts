@@ -27,7 +27,7 @@ export class IpcBridge {
         return {
           ok: true,
           type: "handshake_ack",
-          milestone: "M0",
+          milestone: "M1",
           personaId: this.deps.persona.id,
           displayName: this.deps.persona.appearance.display_name,
         };
@@ -36,12 +36,17 @@ export class IpcBridge {
       case "chat": {
         const worldId = String(msg.worldId ?? "default");
         const playerUuid = String(msg.playerUuid ?? "unknown");
-        const text = String(msg.text ?? "");
-        this.deps.sessions.append(worldId, playerUuid, { role: "user", content: text });
+        const playerName = String(msg.playerName ?? "");
+        const text = String(msg.text ?? "").trim();
+        if (!text) {
+          return { ok: false, type: "error", error: "empty_text", hint: "chat.text is required" };
+        }
+        const labeled = playerName ? `${playerName}: ${text}` : text;
+        this.deps.sessions.append(worldId, playerUuid, { role: "user", content: labeled });
         const completion = await this.deps.provider.complete({
           messages: [
             { role: "system", content: this.deps.persona.systemPrompt },
-            { role: "user", content: text },
+            { role: "user", content: labeled },
           ],
         });
         this.deps.sessions.append(worldId, playerUuid, {
@@ -52,6 +57,8 @@ export class IpcBridge {
           ok: true,
           type: "chat_reply",
           text: completion.content,
+          displayName: this.deps.persona.appearance.display_name,
+          personaId: this.deps.persona.id,
           stub: completion.stub,
         };
       }

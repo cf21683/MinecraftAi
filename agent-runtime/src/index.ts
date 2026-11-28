@@ -52,8 +52,8 @@ async function main(): Promise<void> {
       JSON.stringify({
         type: "handshake",
         ok: true,
-        milestone: "M0",
-        message: "Agent Runtime IPC stub ready",
+        milestone: "M1",
+        message: "Agent Runtime IPC ready (chat bridge)",
       }),
     );
     socket.on("message", async (data) => {

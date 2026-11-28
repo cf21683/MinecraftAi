@@ -10,7 +10,7 @@ export function handleHealth(res: ServerResponse, info: HealthInfo): void {
   const body = {
     ok: true,
     service: "minecraft-ai-agent-runtime",
-    milestone: "M0",
+    milestone: "M1",
     personaId: info.personaId,
     sessions: info.sessions,
     uptimeSec: Math.floor(process.uptime()),

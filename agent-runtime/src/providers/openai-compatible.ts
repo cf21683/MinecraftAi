@@ -47,7 +47,7 @@ export class OpenAiCompatibleProvider {
   async complete(req: CompleteRequest): Promise<CompleteResponse> {
     const lastUser = [...req.messages].reverse().find((m) => m.role === "user");
     return {
-      content: `[M0 stub] 已收到：${lastUser?.content ?? "(empty)"}。真实 LLM 调用将在后续里程碑接入。`,
+      content: `[M1] 已收到：${lastUser?.content ?? "(empty)"}。（LLM 真实调用将在后续里程碑接入；当前为人设会话桩回复）`,
       model: this.model,
       stub: true,
     };

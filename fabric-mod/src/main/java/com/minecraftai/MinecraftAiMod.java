@@ -1,35 +1,60 @@
 package com.minecraftai;
 
+import com.minecraftai.chat.ChatBridge;
 import com.minecraftai.command.AiCommands;
+import com.minecraftai.config.ModConfig;
 import com.minecraftai.fakeplayer.FakePlayerManager;
 import com.minecraftai.ipc.RuntimeIpcClient;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * MinecraftAi Fabric 模组入口（M0 脚手架）。
- * <p>
- * 负责注册指令、初始化 Runtime IPC 客户端占位，以及 Fake Player 管理器占位。
+ * MinecraftAi Fabric 模组入口（M1：指令 + 聊天桥）。
  */
 public final class MinecraftAiMod implements ModInitializer {
 	public static final String MOD_ID = "minecraft_ai";
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
+	private static ModConfig config;
 	private static RuntimeIpcClient ipcClient;
 	private static FakePlayerManager fakePlayerManager;
 
 	@Override
 	public void onInitialize() {
-		LOGGER.info("MinecraftAi M0 scaffold loading (Minecraft 1.21.11 / Fabric)");
+		LOGGER.info("MinecraftAi M1 loading (Minecraft 1.21.11 / Fabric)");
 
-		ipcClient = new RuntimeIpcClient();
+		config = ModConfig.load();
+		ipcClient = new RuntimeIpcClient(config);
 		fakePlayerManager = new FakePlayerManager();
 
 		AiCommands.register();
+		new ChatBridge(config).register();
 
-		LOGGER.info("MinecraftAi initialized: /ai status available; IPC + FakePlayer are stubs");
+		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+			ipcClient.handshakeAsync().whenComplete((result, err) -> {
+				if (err != null) {
+					LOGGER.warn("Runtime handshake failed: {}", err.toString());
+					return;
+				}
+				if (result != null && result.ok) {
+					LOGGER.info("Runtime handshake ok ({}ms) displayName={}", result.latencyMs, ipcClient.getLastDisplayName());
+				} else {
+					LOGGER.warn(
+						"Runtime handshake unsuccessful: {}",
+						result == null ? "null" : result.displayError()
+					);
+				}
+			});
+		});
+
+		LOGGER.info("MinecraftAi M1 ready: /ai status + chat prefixes {}", config.chatPrefixes);
+	}
+
+	public static ModConfig getConfig() {
+		return config;
 	}
 
 	public static RuntimeIpcClient getIpcClient() {
